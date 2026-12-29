@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GPU 开源贡献路线</title>
+<meta name="claude:search" content="从零开始学习 GPU 编程、最终向 NVIDIA 开源项目提交 PR 的中文学习路线。以地铁线路图呈现七个阶段和五条项目支线，含可勾选的任务、每周学时换算、线程分歧演示、示例代码、自测题和提交 PR 的步骤。CUDA learning roadmap, study plan, checklist.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1116);--ink:light-dark(#111418,#f2f4f7);--soft:light-dark(#555c66,#a9b1bd);--line:light-dark(#d9dde3,#303743);--fill:light-dark(#f2f3f5,#1a1f28);--red:light-dark(#e6261f,#ff5a50);--blue:light-dark(#0a5cff,#5c93ff);--amber:#ffb400;--green:light-dark(#00a05a,#25c47c);--pink:light-dark(#d6127e,#ff5cb0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 Figtree,"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;overflow-x:clip}
+.band{padding:clamp(32px,5vw,68px) max(5vw,16px)}.in{max-width:1240px;margin:auto}
+h1,h2,h3{line-height:1.2;margin:0 0 .5em;font-weight:800;text-wrap:balance}h1{font-size:clamp(32px,5vw,52px);line-height:1.1}h2{font-size:clamp(26px,3.4vw,38px)}h3{font-size:19px}
+p{margin:0 0 1em;max-width:42em}a{color:var(--blue);text-underline-offset:3px}
+pre,.scroll{overflow-x:auto}.scroll a{flex:none}code,pre{font:14px/1.6 ui-monospace,Menlo,Consolas,monospace}p code,li code,td code{background:var(--fill);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+button,select{font:inherit;color:inherit;min-height:44px;padding:0 16px;border:2px solid var(--ink);border-radius:22px;background:var(--bg);cursor:pointer}button:hover{background:var(--fill)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style></head><body>
+
+<style>
+header{padding-top:clamp(28px,4vw,52px)}header p{font-size:17px}
+.map{display:block;width:100%;height:auto;margin-top:20px}.map path{fill:none;stroke-width:12;stroke-linejoin:round;stroke-linecap:round}.map circle{fill:var(--bg);stroke:var(--ink);stroke-width:5}.map text{fill:var(--ink);font-weight:800;font-size:17px}.map .s{font-weight:400;font-size:14px;fill:var(--soft)}.map a:hover text{text-decoration:underline}
+.tall{display:none}@media(max-width:760px){.wide{display:none}.tall{display:block;max-width:420px}}
+</style>
+<header class="band"><div class="in">
+<h1>从零学 GPU，到向 NVIDIA 开源项目提交 PR</h1>
+<p>主线七站，约 300 小时。学完前四站就可以开始做小型贡献，不必等到全部学完。第七站再从五条支线中选一条深入。</p>
+<svg class="map wide" viewBox="0 0 1200 400" role="img" aria-label="学习路线地铁图：七个主线站点，之后分为五条项目支线">
+<path stroke="var(--red)" d="M850 200H880L980 50H1010"/><path stroke="var(--blue)" d="M850 200H890L940 125H1010"/><path stroke="var(--green)" d="M850 200H1010"/><path stroke="var(--amber)" d="M850 200H890L940 275H1010"/><path stroke="var(--pink)" d="M850 200H880L980 350H1010"/>
+<path stroke="var(--ink)" d="M50 290H190L280 200H850"/>
+<a href="#s0"><circle cx="50" cy="290" r="13"/><text x="36" y="332">编程基础</text><text class="s" x="36" y="354">C++ / Linux / Git</text></a>
+<a href="#s1"><circle cx="190" cy="290" r="13"/><text x="186" y="332">第一个 CUDA 程序</text><text class="s" x="186" y="354">kernel 与显存</text></a>
+<a href="#s2"><circle cx="300" cy="200" r="13"/><text x="258" y="160">硬件与执行模型</text><text class="s" x="258" y="138">warp / SM / 缓存</text></a>
+<a href="#s3"><circle cx="440" cy="200" r="13"/><text x="400" y="246">并行算法</text><text class="s" x="400" y="268">scan / CCCL</text></a>
+<a href="#s4"><circle cx="575" cy="200" r="13"/><text x="540" y="160">性能分析</text><text class="s" x="540" y="138">Nsight</text></a>
+<a href="#s5"><circle cx="710" cy="200" r="13"/><text x="670" y="246">读懂真实源码</text><text class="s" x="670" y="268">PTX / 模板 / 测试</text></a>
+<a href="#s6"><circle cx="850" cy="200" r="17"/><text x="800" y="160">首个 PR</text></a>
+<g><circle cx="1010" cy="50" r="10"/><text x="1032" y="50">CCCL</text><text class="s" x="1032" y="70">C++ 并行算法库</text><circle cx="1010" cy="125" r="10"/><text x="1032" y="125">Warp</text><text class="s" x="1032" y="145">Python 仿真</text><circle cx="1010" cy="200" r="10"/><text x="1032" y="200">TensorRT-LLM</text><text class="s" x="1032" y="220">大模型推理</text><circle cx="1010" cy="275" r="10"/><text x="1032" y="275">cuDF</text><text class="s" x="1032" y="295">GPU 数据表</text><circle cx="1010" cy="350" r="10"/><text x="1032" y="350">内核驱动模块</text><text class="s" x="1032" y="370">Linux 驱动</text></g></svg>
+<svg class="map tall" viewBox="0 0 360 690" role="img" aria-label="学习路线地铁图：七个主线站点，之后分为五条项目支线">
+<path stroke="var(--red)" d="M40 440V470L80 510H150"/><path stroke="var(--blue)" d="M40 440V506L80 546H150"/><path stroke="var(--green)" d="M40 440V542L80 582H150"/><path stroke="var(--amber)" d="M40 440V578L80 618H150"/><path stroke="var(--pink)" d="M40 440V614L80 654H150"/>
+<path stroke="var(--ink)" d="M40 24V440"/>
+<a href="#s0"><circle cx="40" cy="24" r="12"/><text x="68" y="30">编程基础</text></a><a href="#s1"><circle cx="40" cy="93" r="12"/><text x="68" y="99">第一个 CUDA 程序</text></a><a href="#s2"><circle cx="40" cy="162" r="12"/><text x="68" y="168">硬件与执行模型</text></a><a href="#s3"><circle cx="40" cy="231" r="12"/><text x="68" y="237">并行算法</text></a><a href="#s4"><circle cx="40" cy="300" r="12"/><text x="68" y="306">性能分析</text></a><a href="#s5"><circle cx="40" cy="369" r="12"/><text x="68" y="375">读懂真实源码</text></a><a href="#s6"><circle cx="40" cy="438" r="15"/><text x="68" y="444">首个 PR，然后选一条支线</text></a>
+<text x="164" y="516">CCCL</text><text x="164" y="552">Warp</text><text x="164" y="588">TensorRT-LLM</text><text x="164" y="624">cuDF</text><text x="164" y="660">内核驱动模块</text></svg>
+</div></header>
+
+<style>
+#plan{background:var(--ink);color:var(--bg);padding-block:24px}#plan .in{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px 48px;align-items:center}
+#plan label{display:block}#hrs{width:100%;height:44px;accent-color:var(--amber)}#plan b{font-size:28px;font-weight:800;line-height:1.2}
+.bar{height:10px;background:color-mix(in srgb,var(--bg) 25%,transparent);border-radius:5px;overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;background:var(--amber);width:0}
+nav{background:var(--bg);border-bottom:1px solid var(--line);z-index:5}nav .in{display:flex;gap:26px;padding:0 max(5vw,16px);max-width:none}nav a{color:var(--ink);text-decoration:none;font-weight:600;line-height:52px;white-space:nowrap}nav a:hover{color:var(--red)}@media(min-width:900px){nav{position:sticky;top:0}}
+</style>
+<section class="band" id="plan"><div class="in">
+<label for="hrs">每周学习 <span id="hv">10</span> 小时<input type="range" id="hrs" min="4" max="40" value="10"></label>
+<div><b id="wk">约 30 周</b><div>走完主线。学时是估算，已有基础会更快</div></div>
+<div><b id="pg">完成 0 项</b><div class="bar"><i id="pb"></i></div></div>
+</div></section>
+<nav aria-label="页内导航"><div class="in scroll"><a href="#gear">准备设备</a><a href="#route">七站主线</a><a href="#warp">线程分歧演示</a><a href="#lines">选择项目</a><a href="#pr">提交 PR</a><a href="#refs">资料</a></div></nav>
+
+<style>.g3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:28px 44px}.g3 p{margin:0}</style>
+<section class="band" id="gear"><div class="in"><h2>没有显卡也能开始</h2>
+<div class="g3">
+<div><h3>免费起步，Mac 也适用：Google Colab</h3><p>现在的 Mac 不能本地运行 CUDA，可以在本机练 C++，在 Colab 里跑 GPU。运行时类型选 T4 GPU，不要选 TPU。前五站的大部分练习都能这样完成。能否分到 GPU、分到什么型号都不保证，<a href="https://research.google.com/colaboratory/faq.html">官方也不公布具体限额</a>，所以代码要随时保存到 Git。</p></div>
+<div><h3>长期使用：Turing 或更新的显卡</h3><p>即 RTX 20 系、GTX 16 系及以后。CUDA 13 的主要库已放弃更老的架构。系统建议用 Ubuntu LTS；Windows 用户可先用 WSL2，但驱动开发需要原生 Linux。</p></div>
+<div><h3>只在需要时：按小时租用</h3><p>做性能对比或验证多种架构时再租。CCCL 的<a href="https://nvidia.github.io/cccl/unstable/contributors/index.html">编译测试不需要 GPU</a>，只有运行测试才需要，可以先在本机编译好再上云。</p></div>
+</div>
+<p style="margin-top:28px">版本参考：CUDA 13.5 的编译器包已发布（2026 年 12 月核对）。安装前先看<a href="https://docs.nvidia.com/cuda/cuda-toolkit-release-notes/index.html">官方发行说明</a>中的驱动要求。学习阶段不必追最新版，参与项目时以该项目的要求为准。</p>
+</div></section>
+
+<style>
+#route{background:var(--fill)}
+.st{position:relative;padding:0 0 52px 52px}.st::before{content:"";position:absolute;left:13px;top:14px;bottom:-14px;width:12px;background:var(--ink)}.st:last-child::before{display:none}
+.st::after{content:"";position:absolute;left:3px;top:0;width:32px;height:32px;border-radius:50%;background:var(--bg);border:6px solid var(--ink)}.st.ok::after{background:var(--green)}
+.st h3{font-size:clamp(22px,2.6vw,28px);margin-bottom:4px}.meta{color:var(--soft);margin-bottom:14px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:24px 48px}.cols h4{margin:0 0 6px;font-size:16px}
+.tk{display:flex;gap:12px;padding:8px 0;cursor:pointer;min-height:44px}.tk input{flex:none;width:22px;height:22px;margin:3px 0 0;accent-color:var(--green)}.tk:has(:checked){color:var(--soft)}
+.proj{background:var(--bg);padding:20px 22px;border-radius:10px}.proj p:last-child{margin:0}
+details{border-top:1px solid var(--line);margin-top:18px}summary{cursor:pointer;font-weight:600;padding:10px 0}details ul{margin:0 0 8px;padding-left:20px}
+.lk{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:14px}
+.code{position:relative;margin-top:20px}.code pre{margin:0;padding:20px;background:#14181f;color:#e8ecf2;border-radius:10px}.code button{min-height:44px;position:absolute;right:8px;top:8px;background:#2a313d;color:#fff;border:0;font-size:14px}.code pre{padding-top:62px}
+.tm{display:grid;grid-template-columns:7.5em 1fr;gap:10px;align-items:center;margin-top:18px}.tm i{display:block;height:28px;background:var(--red);min-width:2px}.tm div{display:flex;align-items:center;gap:8px}.tm span{flex:none;font-weight:600}
+</style>
+<section class="band" id="route"><div class="in"><h2>七站主线</h2><p>每站都有一个必须做完的小项目。能通过验收标准，再去下一站；勾选进度只保存在当前浏览器。</p><div id="sts" style="margin-top:32px"></div></div></section>
+
+<style>
+#lanes{display:grid;grid-template-columns:repeat(32,1fr);gap:2px;max-width:900px;margin-top:20px}#lanes>*{aspect-ratio:1;min-height:0;padding:0;border:0;border-radius:2px;background:var(--line)}#lanes .c{background:var(--ink)}#lanes .a{background:var(--red)}#lanes .b{background:var(--blue)}
+.ctl{display:flex;flex-wrap:wrap;gap:10px}.big{font-size:clamp(28px,4vw,44px);font-weight:800;line-height:1.2;margin-top:20px}
+.key{display:flex;flex-wrap:wrap;gap:4px 22px;margin-top:12px}.key i{display:inline-block;width:14px;height:14px;margin-right:6px;vertical-align:-1px}
+</style>
+<section class="band" id="warp"><div class="in"><h2>看一个慢线程如何拖住 32 个线程</h2>
+<p>GPU 以 32 个线程为一组（warp）执行指令。遇到 <code>if / else</code> 时，如果组内线程走向不同，两条分支会先后执行，没走该分支的线程就空等。下图每列是一个线程，从上到下是时间。这是简化模型，假设耗时分支为 6 步、快速分支为 2 步。</p>
+<div class="ctl"><button data-p="0">全部走快速分支</button><button data-p="1">1 个走耗时分支</button><button data-p="16">奇偶交错</button><button data-p="32">全部走耗时分支</button></div>
+<label for="k" style="display:block;margin-top:16px">走耗时分支的线程数：<span id="kv">1</span></label><input type="range" id="k" min="0" max="32" value="1" style="width:min(100%,900px);height:44px;accent-color:var(--red)">
+<div id="lanes" role="img" aria-label="32 个线程在每一步的忙碌或空等状态"></div>
+<div class="key"><span><i style="background:var(--ink)"></i>共同代码</span><span><i style="background:var(--red)"></i>耗时分支</span><span><i style="background:var(--blue)"></i>快速分支</span><span><i style="background:var(--line)"></i>空等</span></div>
+<div class="big" id="eff" aria-live="polite"></div><p id="ex"></p></div></section>
+
+<style>
+#lines{background:var(--fill)}table{border-collapse:collapse;width:100%}th,td{text-align:left;vertical-align:top;padding:14px 18px 14px 0;border-bottom:1px solid var(--line)}thead th{border-bottom:3px solid var(--ink)}tbody th{white-space:nowrap}tbody th i{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:8px}
+@media(max-width:860px){thead{display:none}tr{display:block;padding:16px 0;border-bottom:1px solid var(--line)}tbody th,td{display:block;border:0;padding:3px 0}tbody th{font-size:19px}td::before{content:attr(data-l) "：";font-weight:600}}
+</style>
+<section class="band" id="lines"><div class="in"><h2>第一次贡献，优先考虑 CCCL 或 Warp</h2>
+<p>两者都有清楚的贡献文档，也有适合新手的切入点。想做 C++ 和底层性能选 CCCL，习惯 Python 选 Warp。其余三条更适合有相应背景的人。</p>
+<table><thead><tr><th>项目</th><th>适合谁</th><th>提交规则</th><th>第一步</th></tr></thead><tbody>
+<tr><th><i style="background:var(--red)"></i><a href="https://github.com/NVIDIA/cccl">CCCL</a></th><td data-l="适合谁">想深入 C++、并行算法和性能。包含 Thrust、CUB、libcu++</td><td data-l="提交规则">推荐用 Dev Container；提交前跑 pre-commit。允许使用 AI 工具，但你必须能解释每处改动</td><td data-l="第一步">从 <a href="https://github.com/NVIDIA/cccl/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22">good first issue</a> 挑文档、测试或小修复</td></tr>
+<tr><th><i style="background:var(--blue)"></i><a href="https://github.com/NVIDIA/warp">Warp</a></th><td data-l="适合谁">熟悉 Python，对仿真、机器人、图形感兴趣</td><td data-l="提交规则">每个提交用 <code>git commit -s</code> 签署 DCO；一个 PR 只做一件事；影响 CUDA 执行的改动要在 GPU 上测过，测不了须在 PR 中写明</td><td data-l="第一步">跑通示例和测试，再修文档或补测试。<a href="https://github.com/NVIDIA/warp/blob/main/CONTRIBUTING.md">贡献指南</a></td></tr>
+<tr><th><i style="background:var(--green)"></i><a href="https://github.com/NVIDIA/TensorRT-LLM">TensorRT-LLM</a></th><td data-l="适合谁">已了解 Transformer 推理、KV cache、PyTorch</td><td data-l="提交规则">先开 issue；所有提交须签署 DCO；审阅者批准后才跑 CI</td><td data-l="第一步">复现一个 issue，补充最小复现。<a href="https://github.com/NVIDIA/TensorRT-LLM/blob/main/CONTRIBUTING.md">贡献指南</a></td></tr>
+<tr><th><i style="background:var(--amber)"></i><a href="https://github.com/rapidsai/cudf">cuDF</a></th><td data-l="适合谁">做数据处理，熟悉 pandas 或数据库</td><td data-l="提交规则">先在 issue 留言认领；C++ 核心库改动需要 2 位代码负责人批准</td><td data-l="第一步">找 good first issue 或 help wanted。<a href="https://github.com/rapidsai/cudf/blob/main/CONTRIBUTING.md">贡献指南</a></td></tr>
+<tr><th><i style="background:var(--pink)"></i><a href="https://github.com/NVIDIA/open-gpu-kernel-modules">内核驱动模块</a></th><td data-l="适合谁">有 C 语言和 Linux 内核开发经验</td><td data-l="提交规则">提 PR 时签 CLA；仓库基本是每个驱动版本一次快照，补丁由 NVIDIA 手动并入内部代码；大改前先联系</td><td data-l="第一步">编译并加载模块，读懂一条 ioctl 路径。务必用备用机器</td></tr>
+</tbody></table>
+<p style="margin-top:26px"><b>两个容易走错的入口。</b><a href="https://github.com/NVIDIA/cuda-samples">cuda-samples</a> 是很好的学习材料，但目前声明不接受公众的代码贡献，只欢迎提 issue 和建议。CUDA 编译器主体、用户态驱动和 cuBLAS 不开源，也没有可以提 PR 的地方。</p>
+</div></section>
+
+<style>.steps{counter-reset:n;list-style:none;padding:0;margin:0}.steps li{counter-increment:n;padding:0 0 22px 54px;position:relative}.steps li::before{content:counter(n);position:absolute;left:0;top:0;width:36px;height:36px;border-radius:50%;background:var(--red);color:#fff;font-weight:800;display:grid;place-items:center}.steps b{display:block;font-size:18px}</style>
+<section class="band" id="pr"><div class="in"><h2>把一个 issue 变成合并的 PR</h2>
+<div class="cols"><ol class="steps">
+<li><b>筛选 issue</b>范围能用一句话说清、近期有维护者回应、没人认领、你能在手头的机器上复现。四条缺一条就换一个。</li>
+<li><b>先复现，再认领</b>留言说明你的环境、复现结果和打算怎么改。这样比只写“我想做”更容易得到回应。</li>
+<li><b>先写会失败的测试</b>修复前失败，修复后通过。审阅者据此判断你理解了问题。</li>
+<li><b>只改必要的代码</b>不要顺手格式化或重构无关文件。改动越小，越容易被审。</li>
+<li><b>本地检查后提交</b>跑受影响的测试和 pre-commit。性能改动要附修改前后的数据、GPU 型号和测试方法。</li>
+<li><b>回应审阅</b>逐条答复；不同意就给出依据；不明白就直接问。等待一周左右没有动静，可以礼貌地提醒一次。</li>
+</ol><div>
+<div class="code" style="margin-top:0"><button>复制</button><pre># 以 CCCL 的 CUB 为例；先在 GitHub 上 Fork
+git clone https://github.com/你的用户名/cccl.git
+cd cccl
+git checkout -b fix-short-description
+
+# 在 Dev Container 中：编译（不需要 GPU）
+./ci/build_cub.sh -cxx g++ -std 17 -arch "75"
+
+# 运行测试（需要 GPU，会先编译）
+./ci/test_cub.sh -cxx g++ -std 17 -arch "75"
+
+# 代码检查
+pip install pre-commit
+pre-commit install
+pre-commit run --all-files
+
+git add 你改动的文件
+git commit -m "Fix ..."
+git push origin fix-short-description</pre></div>
+<div class="code"><button>复制</button><pre>## Description
+closes #ISSUE
+
+Root cause: ...
+Fix: ...
+
+## Testing
+- New test: ... (fails before, passes after)
+- GPU / driver / CUDA version: ...
+
+## Performance (if relevant)
+Before: ...   After: ...   Method: ...</pre></div></div></div>
+<p style="margin-top:28px"><code>-arch "75"</code> 对应 Turing（如 T4、RTX 20 系），请换成你的显卡架构。命令可能随项目调整，动手前再看一遍<a href="https://nvidia.github.io/cccl/unstable/contributors/index.html">最新贡献指南</a>。</p>
+</div></section>
+
+<section class="band" id="refs" style="background:var(--ink);color:var(--bg)"><style>#refs a{color:inherit}#refs li{margin-bottom:8px}#refs ul{padding-left:18px;margin:0}</style><div class="in"><h2>只需要这几份核心资料</h2>
+<div class="g3"><div><h3>主教材（二选一）</h3><ul><li><a href="https://docs.nvidia.com/cuda/cuda-programming-guide/index.html">CUDA Programming Guide</a>：官方、免费、持续更新</li><li>《Programming Massively Parallel Processors》：讲解更系统，适合喜欢读书的人</li></ul></div>
+<div><h3>动手与视频</h3><ul><li><a href="https://github.com/NVIDIA/accelerated-computing-hub">Accelerated Computing Hub</a>：NVIDIA 官方教程笔记本</li><li><a href="https://github.com/gpu-mode/lectures">GPU MODE 讲座</a>：视频、幻灯片和代码，附社区入口</li><li><a href="https://github.com/NVIDIA/cuda-samples">cuda-samples</a>：按功能查范例</li></ul></div>
+<div><h3>遇到问题时</h3><ul><li><a href="https://forums.developer.nvidia.com/c/accelerated-computing/cuda/206">NVIDIA CUDA 论坛</a></li><li>对应项目的 GitHub Issues 和 Discussions</li><li><a href="https://godbolt.org/">Compiler Explorer</a>：在线查看 nvcc 生成的 PTX</li></ul></div></div>
+<p style="margin:32px 0 0">项目规则与版本整理于 2026 年 12 月 27 日，依据各项目公开页面。</p></div></section>
+
+<script>{
+const $=i=>document.getElementById(i),esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const get=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+const G='https://docs.nvidia.com/cuda/cuda-programming-guide/';
+const cell=(t,n,c)=>`<div><h4>${t}</h4><p>${n}</p><div class="code" style="margin-top:0"><button>复制</button><pre>${esc(c)}</pre></div></div>`;
+const FIRST=`<h4 style="margin:28px 0 12px;font-size:19px">在 Colab 里走完四步</h4><div class="cols">`+
+cell('第一步：让 8 个线程各说一句话','三段分别放进三个单元格。输出顺序没有保证。',`!nvidia-smi
+
+%%writefile hello.cu
+#include <cstdio>
+
+__global__ void hello() {
+  printf("block %d, 线程 %d, 全局编号 %d\\n", blockIdx.x,
+         threadIdx.x, blockIdx.x * blockDim.x + threadIdx.x);
+}
+
+int main() {
+  hello<<<1, 8>>>();
+  cudaDeviceSynchronize();
+}
+
+!nvcc hello.cu -o hello && ./hello`)+
+cell('第二步：弄懂编号，再处理数组','先把上一步改成 <code>&lt;&lt;&lt;2, 4&gt;&gt;&gt;</code>，观察块内编号重复、全局编号不重复。再把 10 个数平方。',`%%writefile square.cu
+#include <cstdio>
+
+__global__ void square(int* a, int n) {
+  int i = blockIdx.x * blockDim.x + threadIdx.x;
+  if (i < n) a[i] = a[i] * a[i];
+}
+
+int main() {
+  const int n = 10;
+  int h[n];
+  for (int i = 0; i < n; i++) h[i] = i;
+  int* d;
+  cudaMalloc(&d, n * sizeof(int));
+  cudaMemcpy(d, h, n * sizeof(int), cudaMemcpyHostToDevice);
+  square<<<3, 4>>>(d, n);
+  cudaMemcpy(h, d, n * sizeof(int), cudaMemcpyDeviceToHost);
+  cudaFree(d);
+  for (int i = 0; i < n; i++) printf("%d ", h[i]);
+}`)+`</div><div class="cols" style="margin-top:24px"><div><h4>第三步：先预测，再改坏它</h4><p>把 square 改成 <code>&lt;&lt;&lt;2, 4&gt;&gt;&gt;</code>，只有 8 个线程，最后的 8 和 9 不会被平方，程序也不报错。所以 block 数要向上取整：<code>(n + 256 - 1) / 256</code>。</p><h4>第四步：独立写出 SAXPY</h4><p>顺序是分配、上传、启动、取回、释放、验证。完整答案在下方。通过后把 block 数改成 <code>n / block</code>，预测会错几个。</p><details><summary>预测题答案</summary><p>67 个。1000003 / 256 舍去余数得 3906，只覆盖 999936 个元素。</p></details></div><div class="proj"><h4>新手最常遇到的错误</h4><ul style="margin:0;padding-left:20px"><li><b>command not found</b>：先查拼写，是 nvidia-smi；再查运行时是否选了 GPU。</li><li><b>尖括号参数写反</b>：顺序是 block 数量、每个 block 的线程数，后者最多 1024。</li><li><b>最大编号多算 1</b>：15 个线程的编号是 0 到 14。</li><li><b>拷贝方向写反</b>：取回结果要用 cudaMemcpyDeviceToHost。</li><li><b>结果不对却没有报错</b>：CUDA 靠返回错误码报错，启动后要查 cudaGetLastError()。</li></ul></div></div><h4 style="margin:28px 0 0;font-size:19px">SAXPY 完整答案</h4>`;
+const S=[
+{t:'编程基础',h:60,g:'能独立写、编译、调试一个多文件 C++ 程序，并用 Git 管理。会 Java 和 Git 的人可以跳过语法和 Git，重点补指针、手动内存管理和 RAII，也可以先去第二站跑通 hello 再回来补。',
+ k:['C++：指针、引用、数组布局、RAII、模板、lambda','Linux 命令行、gcc 编译与链接、gdb','CMake：目标、依赖、构建类型','Git：分支、rebase、解决冲突；在 GitHub 上走一次 Fork → PR','计算机基础：缓存、内存带宽与延迟、浮点误差'],
+ p:'用 C++ 写一个 CPU 矩阵乘法，含 CMake 和单元测试。比较 ijk 与 ikj 两种循环顺序。',a:'能解释为什么 ikj 通常更快：内层循环沿行连续访问内存，缓存命中更多。',
+ q:['new 出来的数组由谁释放？异常时怎么办？','rebase 和 merge 有何区别？','为什么 (a+b)+c 可能不等于 a+(b+c)？'],
+ l:[['LearnCpp','https://www.learncpp.com/'],['计算机教育中缺失的一课','https://missing-semester-cn.github.io/'],['Pro Git 中文版','https://git-scm.com/book/zh/v2']]},
+{t:'第一个 CUDA 程序',h:30,g:'能写出 kernel，把数据送上 GPU，再取回并验证结果。',
+ k:['host 与 device；__global__、__device__、__host__','grid、block、thread 与全局索引的计算','cudaMalloc、cudaMemcpy、cudaFree 及错误检查','block 数向上取整与越界保护','用 cudaDeviceSynchronize 正确计时'],
+ p:'按下面四步走到 SAXPY，隔天不看答案重写一遍，再自己写灰度图转换和 3×3 图像模糊。',a:'结果与 CPU 版一致；数据量不是 block 大小的整数倍时也正确；compute-sanitizer 无报错。',
+ q:['为什么要写 if (i < n)？','不做同步就计时，会测到什么？','kernel 能直接访问普通 malloc 的内存吗？取决于什么？'],
+ l:[['CUDA C++ 入门',G+'02-basics/intro-to-cuda-cpp.html'],['编程模型',G+'01-introduction/programming-model.html']],
+ x:FIRST,
+ c:`// saxpy.cu    编译：nvcc -O2 saxpy.cu -o saxpy
+#include <cuda_runtime.h>
+#include <cstdio>
+#include <cstdlib>
+#include <vector>
+
+#define CHECK(x) do { cudaError_t e = (x); if (e != cudaSuccess) { \\
+  std::fprintf(stderr, "%s\\n", cudaGetErrorString(e)); std::exit(1); } } while (0)
+
+__global__ void saxpy(int n, float a, const float* x, float* y) {
+  int i = blockIdx.x * blockDim.x + threadIdx.x;
+  if (i < n) y[i] = a * x[i] + y[i];      // 防止最后一个 block 越界
+}
+
+int main() {
+  const int n = 1000003, block = 256;     // 故意不是 256 的倍数
+  std::vector<float> x(n, 1.0f), y(n, 2.0f);
+  float *dx, *dy;
+  CHECK(cudaMalloc(&dx, n * sizeof(float)));
+  CHECK(cudaMalloc(&dy, n * sizeof(float)));
+  CHECK(cudaMemcpy(dx, x.data(), n * sizeof(float), cudaMemcpyHostToDevice));
+  CHECK(cudaMemcpy(dy, y.data(), n * sizeof(float), cudaMemcpyHostToDevice));
+
+  saxpy<<<(n + block - 1) / block, block>>>(n, 3.0f, dx, dy);
+  CHECK(cudaGetLastError());              // 检查启动错误
+  CHECK(cudaDeviceSynchronize());         // 等待执行完成
+
+  CHECK(cudaMemcpy(y.data(), dy, n * sizeof(float), cudaMemcpyDeviceToHost));
+  for (float v : y) if (v != 5.0f) { std::puts("FAIL"); return 1; }
+  std::puts("PASS");
+  CHECK(cudaFree(dx));
+  CHECK(cudaFree(dy));
+}`},
+{t:'硬件与执行模型',h:40,g:'看到一段 kernel，能推断它在硬件上如何执行、可能慢在哪里。',
+ k:['SM、warp、寄存器与 GPU 如何用大量线程掩盖延迟','内存层次：寄存器、shared、L1/L2、显存','访存合并：AoS 与 SoA 的差别','线程分歧，配合本页的演示理解','原子操作、数据竞争、__syncthreads 的作用范围'],
+ p:'写三版 256 桶直方图：故意有竞争的错误版、全局原子版、每个 block 先用 shared memory 局部统计再合并的版本。',a:'能稳定复现错误版的问题；后两版结果正确；测量均匀数据与全部落入同一桶时的差别并解释。',
+ q:['__syncthreads 能同步两个 block 吗？','为什么随机访存远慢于连续访存？','block 越大一定越快吗？'],
+ l:[['编写 SIMT kernel',G+'02-basics/writing-cuda-kernels.html'],['统一内存与系统内存',G+'02-basics/understanding-memory.html'],['架构规格附录',G+'05-appendices/compute-capabilities.html']]},
+{t:'并行算法',h:40,g:'遇到问题先想到 reduce、scan、sort 的组合，并会用现成的库。做到这里就可以开始提交文档、示例和测试类 PR。',
+ k:['map、reduce、scan、scatter/gather','用 scan 实现过滤压缩与基数排序','Thrust：容器、算法、迭代器','CUB：block 级与 device 级原语','工作量与深度：判断算法是否值得并行'],
+ p:'手写 Blelloch exclusive scan，用它实现数组过滤，再分别用 Thrust 和 CUB 重写。',a:'空数组、单元素、非 2 的幂长度都正确；能说明自己的版本为什么比 CUB 慢。',
+ q:['过滤时，scan 的输出代表什么？','并行 reduce 的浮点结果为何每次可能不同？','什么时候该手写 kernel，而不是用库？'],
+ l:[['CCCL 文档','https://nvidia.github.io/cccl/'],['GPU Gems 3：并行前缀和','https://developer.nvidia.com/gpugems/gpugems3/part-vi-gpu-computing/chapter-39-parallel-prefix-sum-scan-cuda'],['官方教程笔记本','https://github.com/NVIDIA/accelerated-computing-hub']]},
+{t:'性能分析',h:40,g:'先用数据找到瓶颈再改代码，并能证明改动有效。',
+ k:['Nsight Systems：看整个程序的时间线','Nsight Compute：看单个 kernel 的瓶颈','用带宽和算力估算理论下限','stream、异步拷贝、pinned memory','可靠的基准测试：预热、重复、报告波动'],
+ p:'实现 GPU 矩阵乘法，依次做朴素版、分块版，再与 cuBLAS 比较。写一页性能报告。',a:'每次优化都有 profiler 证据；报告写明 GPU、驱动、CUDA 版本、数据规模和重复次数。',
+ q:['GPU 利用率 100% 是否代表没有优化空间？','如何判断 kernel 受限于内存还是算力？','pinned memory 为何不能无限使用？'],
+ l:[['Nsight Compute 文档','https://docs.nvidia.com/nsight-compute/'],['Nsight Systems 文档','https://docs.nvidia.com/nsight-systems/'],['异步执行',G+'02-basics/asynchronous-execution.html']],
+ x:`<h4 style="margin:24px 0 0">先估算再优化：1 亿元素的 SAXPY 在 T4 上，时间花在哪里</h4><div class="tm"><span>上传两个数组</span><div><i style="width:70%"></i><span>50 ms</span></div><span>读写显存</span><div><i style="width:5.25%"></i><span>3.75 ms</span></div><span>浮点计算</span><div><i style="width:.1%"></i><span>0.025 ms</span></div></div><p style="margin-top:14px">按标称峰值估算的下限：PCIe 3.0 ×16 约 16 GB/s，显存 320 GB/s，单精度 8.1 TFLOPS。结论是减少传输比优化乘加更重要；实际耗时会更长。</p>`},
+{t:'读懂真实源码',h:40,g:'能在大型仓库中定位一次 API 调用，看懂测试和构建系统。',
+ k:['PTX 与 SASS 的区别；用 cuobjdump 或 Compiler Explorer 查看','现代 C++ 模板：traits、SFINAE、if constexpr、概念','编译流程：nvcc、fatbin、目标架构','测试框架、参数化测试、CI、clang-format','从 git blame 和旧 PR 了解设计原因'],
+ p:'任选一个 CCCL 或 Warp 的公开函数，从调用入口追到 kernel，写一篇源码笔记。',a:'画出调用链；本地编译项目并通过一组测试；故意改坏一行，确认有测试会失败。',
+ q:['PTX 是 GPU 最终执行的指令吗？','CUB 为什么按架构选择不同的调优参数？','怎样只编译和运行一个测试？'],
+ l:[['CUB 开发者指南','https://nvidia.github.io/cccl/unstable/cub/developer_overview.html'],['PTX ISA','https://docs.nvidia.com/cuda/parallel-thread-execution/'],['nvcc 编译器',G+'02-basics/nvcc.html']]},
+{t:'首个 PR',h:50,g:'合并第一个 PR，然后在同一个项目里持续贡献。',
+ k:['选定一条支线，关注仓库两周，读 10 个已合并的 PR','复现 3 个 issue，至少在一个下面补充有用信息','提交一个文档、示例或测试 PR','提交一个带回归测试的 bug 修复','提交一个附基准数据的改进，或帮别人复现和审阅'],
+ p:'按难度递进：文档 → 测试 → 小修复 → 性能改进 → 新功能。新功能一定要先与维护者讨论。',a:'至少一个 PR 合并。即使被关闭，也写下原因和下一次的调整。',
+ q:['这个改动能拆得更小吗？','没有你的解释，审阅者能看懂测试吗？','你能逐行说明自己提交的代码吗？'],
+ l:[['选择项目','#lines'],['PR 步骤与模板','#pr']]}];
+const done=get('gpu-done')||{};
+$('sts').innerHTML=S.map((s,i)=>`<article class="st" id="s${i}"><h3>${s.t}</h3><div class="meta">${s.h} 小时 · <span id="w${i}"></span> · <span id="n${i}"></span></div><p>${s.g}</p><div class="cols"><div><h4>要掌握</h4>${s.k.map((x,j)=>`<label class="tk" for="t${i}-${j}"><input type="checkbox" id="t${i}-${j}"><span>${x}</span></label>`).join('')}</div><div><div class="proj"><h4>${i==6?'推进顺序':'小项目'}</h4><p>${s.p}</p><h4>验收标准</h4><p>${s.a}</p><label class="tk" for="t${i}-p" style="margin-top:8px"><input type="checkbox" id="t${i}-p"><b>已通过验收</b></label></div><details><summary>离站自测</summary><ul>${s.q.map(x=>`<li>${x}</li>`).join('')}</ul></details><div class="lk">${s.l.map(l=>`<a href="${l[1]}">${l[0]}</a>`).join('')}</div></div></div>${s.x||''}${s.c?`<div class="code"><button>复制</button><pre>${esc(s.c)}</pre></div>`:''}</article>`).join('');
+const boxes=[...document.querySelectorAll('.tk input')];
+const prog=()=>{let d=0;S.forEach((s,i)=>{const b=boxes.filter(x=>x.id.startsWith('t'+i+'-')),n=b.filter(x=>x.checked).length;d+=n;$('n'+i).textContent=`${n}/${b.length} 项`;$('s'+i).classList.toggle('ok',n==b.length)});$('pg').textContent=`完成 ${d} / ${boxes.length} 项`;$('pb').style.width=d/boxes.length*100+'%'};
+boxes.forEach(b=>{b.checked=!!done[b.id];b.onchange=()=>{done[b.id]=b.checked;set('gpu-done',done);prog()}});prog();
+const plan=()=>{const h=+$('hrs').value;let c=0;$('hv').textContent=h;S.forEach((s,i)=>{const a=Math.floor(c/h)+1;c+=s.h;const z=Math.ceil(c/h);$('w'+i).textContent=a==z?`第 ${a} 周`:`第 ${a}–${z} 周`});$('wk').textContent=`约 ${Math.ceil(c/h)} 周`;set('gpu-hrs',h)};
+$('hrs').value=get('gpu-hrs')||10;$('hrs').oninput=plan;plan();
+const warp=()=>{const k=+$('k').value,on=i=>k==16?i%2==1:i<k,rows=['c','c'];if(k)rows.push(...'aaaaaa');if(k<32)rows.push(...'bb');rows.push('c','c');
+let act=0,h='';for(const r of rows)for(let i=0;i<32;i++){const u=r=='c'||(r=='a')==on(i);act+=u;h+=`<i class="${u?r:''}"></i>`}
+$('lanes').innerHTML=h;$('kv').textContent=k;$('eff').textContent=`${rows.length} 步，线程利用率 ${Math.round(act/rows.length/32*100)}%`;
+$('ex').textContent=k==0||k==32?'所有线程方向一致，没有分歧。耗时分支虽然步数更多，但没有线程空等。':'只要方向不一致，整组就要走完两条分支，共 12 步。常见对策是按类型重排数据，或让两条分支的工作量接近。'};
+$('k').oninput=warp;document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{$('k').value=b.dataset.p;warp()});warp();
+document.querySelectorAll('.code button').forEach(b=>b.onclick=async()=>{const p=b.nextElementSibling;try{await navigator.clipboard.writeText(p.textContent);b.textContent='已复制'}catch{getSelection().selectAllChildren(p);b.textContent='已选中，请手动复制'}setTimeout(()=>b.textContent='复制',1800)});
+if(location.hash){const e=document.getElementById(location.hash.slice(1));if(e)e.scrollIntoView()}
+}</script></body></html>
